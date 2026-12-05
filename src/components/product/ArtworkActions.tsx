@@ -28,7 +28,7 @@ export function ArtworkActions({ artwork }: ArtworkActionsProps) {
           disabled={isInCart}
           id={`purchase-${artwork.slug}`}
         >
-          {isInCart ? "✓ Added to Collection" : "Purchase This Work"}
+          {isInCart ? "✓ Added to Request" : "Request to Purchase"}
         </button>
         <button
           className={styles.secondaryBtn}

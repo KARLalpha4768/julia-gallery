@@ -2,6 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import { ARTIST_SYSTEM_PROMPT } from "@/lib/artist-prompt";
 import { notifyArtist } from "@/lib/notify";
+import { allowRequest, clientKey, TEN_MINUTES } from "@/lib/form-guard";
+import { cleanMessages } from "@/lib/chat-guard";
+
+const CHAT_LIMIT_PER_TEN_MINUTES = 30;
+
+const LANGUAGE_NAMES: Record<string, string> = {
+  fr: "French", mfe: "Mauritian Creole (Kreol Morisien)", hi: "Hindi",
+  zh: "Mandarin Chinese", yue: "Cantonese Chinese", ja: "Japanese", ms: "Malay",
+  de: "German", hu: "Hungarian", es: "Spanish", it: "Italian",
+  pt: "Portuguese", ar: "Arabic", ko: "Korean",
+};
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY || "",
@@ -16,35 +27,34 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { messages, language } = await request.json();
+    if (!allowRequest(`chat:${clientKey(request)}`, CHAT_LIMIT_PER_TEN_MINUTES, TEN_MINUTES)) {
+      return NextResponse.json(
+        { error: "Too many messages. Please wait a few minutes." },
+        { status: 429 }
+      );
+    }
 
-    if (!messages || !Array.isArray(messages)) {
+    const body = await request.json().catch(() => null);
+    const recentMessages = cleanMessages(body?.messages);
+    if (!recentMessages) {
       return NextResponse.json(
         { error: "Invalid request body" },
         { status: 400 }
       );
     }
+    const language = typeof body?.language === "string" ? body.language : "en";
 
     // Notify Erze via SMS on the visitor's first message (fire-and-forget)
-    const userMessages = messages.filter((m: { role: string }) => m.role === "user");
+    const userMessages = recentMessages.filter((m) => m.role === "user");
     if (userMessages.length === 1) {
       notifyArtist(userMessages[0].content).catch(() => {});
     }
 
-    // Limit conversation history to last 20 messages to control token usage
-    const recentMessages = messages.slice(-20);
-
     // Build the system prompt with optional language instruction
     let systemContent = ARTIST_SYSTEM_PROMPT;
-    if (language && language !== "en") {
-      const LANGUAGE_NAMES: Record<string, string> = {
-        fr: "French", mfe: "Mauritian Creole (Kreol Morisien)", hi: "Hindi",
-        zh: "Mandarin Chinese", yue: "Cantonese Chinese", ja: "Japanese", ms: "Malay",
-        de: "German", hu: "Hungarian", es: "Spanish", it: "Italian",
-        pt: "Portuguese", ar: "Arabic", ko: "Korean",
-      };
-      const langName = LANGUAGE_NAMES[language] || language;
-      systemContent += `\n\n## LANGUAGE INSTRUCTION\nThe visitor prefers ${langName}. Respond ENTIRELY in ${langName}. Stay in character as Julia. Use natural, fluent ${langName} — not machine-translated phrasing.`;
+    const langName = LANGUAGE_NAMES[language];
+    if (langName) {
+      systemContent += `\n\n## LANGUAGE INSTRUCTION\nThe visitor prefers ${langName}. Respond ENTIRELY in ${langName}. Keep Julia's voice, and still say you are an AI assistant if asked. Use natural, fluent ${langName} — not machine-translated phrasing.`;
     }
 
     const completion = await openai.chat.completions.create({

@@ -28,9 +28,11 @@ export default function TermsPage() {
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Pricing &amp; Payment</h2>
         <p>
-          All prices are listed in US Dollars (USD). Payment is processed
-          securely at checkout. Prices are subject to change without notice, but
-          confirmed orders are honored at the purchase price.
+          All prices are listed in US Dollars (USD). No payment is taken on this
+          website: a purchase request reserves nothing until Julia confirms
+          availability, shipping and the total by email and sends payment
+          instructions. Prices are subject to change without notice, but
+          confirmed orders are honored at the confirmed price.
         </p>
       </section>
 
@@ -62,7 +64,7 @@ export default function TermsPage() {
           We offer a <strong>14-day return guarantee</strong> from the date of
           delivery. The artwork must be returned in its original condition and
           packaging. Return shipping costs are the responsibility of the buyer.
-          Refunds are issued to the original payment method within 7 business
+          Refunds are issued to the payment method you used within 7 business
           days of receiving the returned work.
         </p>
       </section>

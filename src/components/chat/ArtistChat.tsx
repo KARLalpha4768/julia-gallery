@@ -50,7 +50,7 @@ export function ArtistChat() {
         {
           role: "assistant",
           content:
-            "Hello! I'm Julia. I paint the colours of the Indo-Pacific — the ceruleans of the coral reefs, the volcanic indigos, the golden light of Mauritius. Ask me anything about the art, the colours, or my life on the island.",
+            "Hello! I'm an AI assistant for Julia's gallery, answering in her voice. To reach Julia herself, use the inquiry form. Julia paints the colours of the Indo-Pacific — the ceruleans of the coral reefs, the volcanic indigos, the golden light of Mauritius. Ask me anything about the art, the colours, or my life on the island.",
         },
       ]);
       setHasGreeted(true);
@@ -130,10 +130,10 @@ export function ArtistChat() {
           <div className={styles.headerInfo}>
             <div className={styles.avatar}>J</div>
             <div>
-              <h3 className={styles.headerName}>Julia</h3>
+              <h3 className={styles.headerName}>Ask about Julia&apos;s work</h3>
               <span className={styles.headerStatus}>
                 <span className={styles.statusDot} />
-                Artist in residence
+                AI assistant (not Julia)
               </span>
             </div>
           </div>
